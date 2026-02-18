@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aesthetica Pro | Typography Art Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@200;800&family=Playfair+Display:wght@900&family=Space+Mono&family=Unbounded:wght@900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --accent: #00f2ff;
+            --bg: #030305;
+            --sidebar: rgba(10, 10, 15, 0.95);
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg);
+            color: #ffffff;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- MOBILE & IPAD RESPONSIVENESS --- */
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow-y: auto; height: auto; }
+            .sidebar { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border); box-sizing: border-box; }
+            .workspace { min-height: 60vh; padding: 20px !important; }
+        }
+
+        .sidebar {
+            width: 380px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .logo h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 6px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .control-group { display: flex; flex-direction: column; gap: 10px; }
+
+        label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .input-field {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 12px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+        }
+
+        /* --- SMOOTH RANGE SLIDER --- */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: rgba(255,255,255,0.1);
+            height: 6px;
+            border-radius: 10px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        }
+
+        /* --- STYLISH DROPDOWN --- */
+        select.input-field {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+        }
+
+        select.input-field option { background-color: #030305; color: #fff; }
+
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: #111113;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            max-width: 100%;
+            max-height: 80vh;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        canvas { display: block; max-width: 100%; height: auto; }
+
+        .primary-btn {
+            background: #fff; color: #000; padding: 16px; border-radius: 12px;
+            font-weight: 800; text-align: center; cursor: pointer;
+            transition: 0.3s; text-transform: uppercase; font-size: 0.75rem;
+        }
+
+        .action-grid {
+            display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;
+        }
+
+        .secondary-btn {
+            padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+            background: transparent; color: #fff; cursor: pointer;
+        }
+
+        .color-picker-container {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--glass); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none; border: none; width: 25px; height: 25px;
+            border-radius: 50%; cursor: pointer; background: none;
+        }
+        input[type="color"]::-webkit-color-swatch { border-radius: 50%; border: 1px solid white; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><h1>AESTHETICA PRO</h1></div>
+
+        <div class="control-group">
+            <label>Artphrase</label>
+            <input type="text" id="artText" class="input-field" value="VISIONARY">
+        </div>
+
+        <div class="control-group">
+            <label>Typography Style</label>
+            <select id="fontStyle" class="input-field">
+                <option value="'Plus Jakarta Sans'">Modern Sans</option>
+                <option value="'Unbounded'">Brutalist</option>
+                <option value="'Playfair Display'">Elegant Serif</option>
+                <option value="'Space Mono'">Monospace</option>
+                <option value="'Syncopate'">Minimalist</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Resolution Detail</label>
+            <input type="range" id="density" min="4" max="15" value="7">
+        </div>
+
+        <div class="control-group">
+            <label>Canvas Background</label>
+            <div class="color-picker-container">
+                <input type="color" id="bgColor" value="#000000">
+                <span style="font-size: 0.7rem; color: rgba(255,255,255,0.5);">Art Fill</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>Color Engine</label>
+            <select id="colorEngine" class="input-field">
+                <option value="bw">B&W Monochrome</option>
+                <option value="source">Source Colors</option>
+                <option value="electric">Electric Cyan</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>Input</label>
+            <label for="fileInput" class="primary-btn">Select Image</label>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="action-grid" id="actionGrid">
+            <button onclick="exportPNG()" class="secondary-btn">PNG</button>
+            <button onclick="exportPDF()" class="primary-btn" style="background: var(--accent);">PDF</button>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <div class="empty-state" id="placeholder"><p>Upload a photo to begin.</p></div>
+        <div class="canvas-wrapper" id="canvasWrapper"><canvas id="mainCanvas"></canvas></div>
+    </main>
+
+<script>
+    const canvas = document.getElementById("mainCanvas");
+    const ctx = canvas.getContext("2d");
+    let activeImg = null;
+
+    function render() {
+        if (!activeImg) return;
+
+        const density = parseInt(document.getElementById("density").value);
+        const font = document.getElementById("fontStyle").value;
+        const colorMode = document.getElementById("colorEngine").value;
+        const bgColor = document.getElementById("bgColor").value;
+        const text = document.getElementById("artText").value.toUpperCase().replace(/\s/g, "") || "A";
+
+        // Handle scaling for high-res look
+        const scale = Math.min(1000 / activeImg.width, 1);
+        canvas.width = activeImg.width * scale;
+        canvas.height = activeImg.height * scale;
+
+        ctx.drawImage(activeImg, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        
+        // Fill Background
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        let charIdx = 0;
+        for (let y = 0; y < canvas.height; y += density) {
+            for (let x = 0; x < canvas.width; x += density) {
+                const i = (y * canvas.width + x) * 4;
+                const r = imgData.data[i];
+                const g = imgData.data[i+1];
+                const b = imgData.data[i+2];
+                const brightness = (r * 0.299 + g * 0.587 + b * 0.114);
+
+                if (brightness > 30) {
+                    const size = (brightness / 255) * (density * 2);
+                    ctx.font = `900 ${size}px ${font}`;
+                    
+                    if (colorMode === 'bw') {
+                        ctx.fillStyle = `rgb(${brightness},${brightness},${brightness})`;
+                    } else if (colorMode === 'electric') {
+                        ctx.fillStyle = `cyan`;
+                    } else {
+                        ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    }
+
+                    ctx.fillText(text[charIdx % text.length], x, y);
+                    charIdx++;
+                }
+            }
+        }
+    }
+
+    document.getElementById("fileInput").onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            activeImg = new Image();
+            activeImg.onload = () => {
+                document.getElementById("placeholder").style.display = "none";
+                document.getElementById("canvasWrapper").style.display = "block";
+                document.getElementById("actionGrid").style.display = "grid";
+                render();
+            };
+            activeImg.src = event.target.result;
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+
+    ["artText", "fontStyle", "density", "colorEngine", "bgColor"].forEach(id => {
+        document.getElementById(id).oninput = render;
+    });
+
+    function exportPNG() {
+        const link = document.createElement('a');
+        link.download = 'Art.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+
+    function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: canvas.width > canvas.height ? "l" : "p", unit: "px", format: [canvas.width, canvas.height] });
+        pdf.addImage(canvas.toDataURL("image/jpeg", 1.0), 'JPEG', 0, 0, canvas.width, canvas.height);
+        pdf.save("Masterpiece.pdf");
+    }
+</script>
+</body>
+</html>
